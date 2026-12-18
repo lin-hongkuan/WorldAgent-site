@@ -9,17 +9,6 @@ const harbor = $("#harbor");
 const viewer = document.createElement("dialog");
 viewer.className = "lightbox";
 document.body.append(viewer);
-for (let i = 0; i < 21; i++) {
-  for (const id of ["current","shoal"]) {
-    const curve = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    curve.setAttribute("href", "#" + id);
-    curve.setAttribute("transform", id === "current"
-      ? `translate(${i*9} ${i*9}) rotate(${i*.22} 1180 140)`
-      : `translate(${i*10} ${i*4}) rotate(${i*.34} 930 645)`);
-    $("#currents").append(curve);
-  }
-}
-
 const parameters = new URLSearchParams(location.search);
 let zh = parameters.get("lang") === "zh";
 let scene = 0,
@@ -342,14 +331,26 @@ rule.onpointermove = event => {
 };
 const expand = $("#expand");
 const spacer = document.createElement("div");
+const chartKey = $(".chart-key");
+let returnFocus;
+chartKey.onclick = () => openModel(chartKey);
 function sizeLabel() {
   expand.setAttribute("aria-pressed", viewer.open);
   expand.title = viewer.open ? local("Close view", "关闭大图") : local("Enlarge view", "放大查看");
   expand.setAttribute("aria-label", expand.title);
   viewer.setAttribute("aria-label", local("Mist Harbor", "雾港"));
 }
-expand.onclick = () => {
-  if (viewer.open) return viewer.close();
+expand.onclick = () => viewer.open ? viewer.close() : openModel(expand);
+function openModel(origin) {
+  returnFocus = origin;
+  if (origin === chartKey) {
+    comparing = touring = false;
+    stage.classList.remove("compare-mode");
+    $(".slide-hint").hidden = true;
+    note(-1);
+    compare();
+    shot();
+  }
   spacer.style.height = stage.offsetHeight + "px";
   spacer.className = "stage-space";
   stage.before(spacer);
@@ -360,7 +361,7 @@ expand.onclick = () => {
 };
 viewer.onclose = () => {
   spacer.replaceWith(stage);
-  expand.focus({preventScroll:true});
+  returnFocus.focus({preventScroll:true});
   sizeLabel();
   trackPosition();
 };
@@ -505,30 +506,24 @@ if (motion.matches && "IntersectionObserver" in window) {
   all(".summary > *, #harbor > *, #method .lead, .people, .schools").forEach(el => reveal.observe(el));
 }
 
-// Move the two contour families at different depths, independently of the camera.
+// Pan the distant painting by a few pixels, leaving the text and orbit controls in place.
 (() => {
-  const sea = $(".walkthrough");
-  const layers = ["current","shoal"].map(id => {
-    const layer = document.createElementNS("http://www.w3.org/2000/svg","g");
-    layer.append(...all('#currents use[href="#' + id + '"]'));
-    $("#currents").append(layer);
-    return layer;
-  });
+  const sea = hero, painting = $(".panorama");
   const desktop = matchMedia("(hover:hover) and (pointer:fine) and (min-width:851px)");
-  const still = () => layers.forEach(layer => layer.style.removeProperty("transform"));
+  function still() {
+    painting.style.removeProperty("--pan-x");
+    painting.style.removeProperty("--pan-y");
+  }
   sea.addEventListener("pointermove", event => {
     if (!desktop.matches || !motion.matches || event.pointerType !== "mouse" || event.buttons) return;
-    const x = event.clientX / innerWidth - .5;
-    const y = event.clientY / innerHeight - .5;
-    layers[0].style.transform = `translate(${x*16}px,${y*10}px) rotate(${x*.7}deg)`;
-    layers[1].style.transform = `translate(${-x*22}px,${-y*14}px) rotate(${-x*.9}deg)`;
+    painting.style.setProperty("--pan-x", (0.5-event.clientX/innerWidth)*18+"px");
+    painting.style.setProperty("--pan-y", (0.5-event.clientY/innerHeight)*12+"px");
   }, {passive:true});
   sea.addEventListener("pointerleave", still);
   motion.addEventListener("change", still);
   desktop.addEventListener("change", still);
   window.addEventListener("blur", still);
 })();
-
 // Only show a reference line when the pointer is close to a published score.
 (() => {
   const plot = $("#plot");

@@ -51,16 +51,36 @@ function blueprint(g, material, water) {
   material.onBeforeCompile = (shader, engine) => {
     compile.call(material, shader, engine);
     Object.assign(shader.uniforms, { cut, canvasWidth });
-    shader.vertexShader = "attribute vec3 bary; varying vec3 vBary;\n" +
-      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvBary = bary;");
-    shader.fragmentShader = "varying vec3 vBary; uniform float cut, canvasWidth;\n" +
+    shader.vertexShader = "attribute vec3 bary; varying vec3 vBary, vPaint;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvBary = bary; vPaint = position;");
+    shader.fragmentShader = `
+      varying vec3 vBary, vPaint;
+      uniform float cut, canvasWidth;
+      float paintHash(vec2 q) {
+        vec3 p = fract(q.xyx * vec3(.1031,.1030,.0973));
+        p += dot(p,p.yzx+33.33);
+        return fract((p.x+p.y)*p.z);
+      }
+      float washNoise(vec2 q) {
+        vec2 cell=floor(q), t=fract(q);
+        t=t*t*(3.-2.*t);
+        return mix(mix(paintHash(cell), paintHash(cell+vec2(1,0)), t.x),
+                   mix(paintHash(cell+vec2(0,1)), paintHash(cell+1.), t.x),t.y);
+      }
+      ` +
       shader.fragmentShader.replace("#include <colorspace_fragment>", `
         #include <colorspace_fragment>
         vec3 dist = vBary / max(fwidth(vBary), vec3(.00001));
+        // Paper tooth and broken bands of pigment in object coordinates.
+        vec2 uv = vPaint.xy + vec2(.41,1.47)*vPaint.z;
+        float wet = washNoise(uv*vec2(3.,8.))-.5;
+        float dry = washNoise(uv*vec2(12.,43.)+wet)-.5;
+        float pigment = wet*.088 + dry*.067 + (paintHash(gl_FragCoord.xy)-.5)*.042;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb,vec3(.89,.9,.92),.072) + pigment;
         if (gl_FragCoord.x >= cut * canvasWidth) {
           float line = 1.0 - smoothstep(.03, 1.14, min(min(dist.x, dist.y), dist.z));
-          vec3 paper = ${water ? "vec3(.33,.52,.53)" : "mix(vec3(.63,.72,.68),vec3(1.,.94,.81),normal.y * .5 + .5)"};
-          gl_FragColor.rgb = mix(paper, vec3(.06,.22,.25), line * .88);
+          vec3 paper = ${water ? "vec3(.56,.71,.82)" : "mix(vec3(.69,.78,.84),vec3(1.,.98,.91),normal.y * .5 + .5)"};
+          gl_FragColor.rgb = mix(paper, vec3(.08,.23,.39), line * .88) + pigment*.55;
         }`);
   };
   return flat;
@@ -81,6 +101,57 @@ async function meshFile() {
   return new Response(data);
 }
 
+// Footprints from harbor.py in mesh coordinates. The two swatches on each
+// line specify limewash and roof pigment. Keep baked light and contact shade.
+const houses = [
+  // x, y, floor, width, depth, height, plaster, roof
+  [-5.90, -.36, .46, 1.36, 1.40, 1.06, 0xffda91, 0x526785],
+  [-4.18, -.76, .46, 1.12, 1.61,  .84, 0xfff3dc, 0xcf613d],
+  [-4.53, 2.45,1.58, 1.28, 1.35, 1.17, 0xf7ce92, 0x995046],
+  [-6.12, 2.56,1.58, 1.28, 1.50, 1.65, 0xfff7e7, 0xc95c41],
+  [-5.96, 4.74,1.58, 1.55, 1.47, 1.00, 0xe0ebef, 0x475f7a],
+  [ 2.86, 3.86,2.20, 2.19, 2.50, 1.22, 0xffefd1, 0x96493f],
+].map(([x,y,z,w,d,h,plaster,roof]) => {
+  const linear = hex => [16,8,0].map(shift => (((hex >> shift) & 255)/255)**2.2);
+  return {x,y,z,w,d,h,plaster:linear(plaster),roof:linear(roof)};
+});
+
+function paintHouse(x,y,z,normalZ,col,j) {
+  for (const house of houses) {
+    const u = Math.abs(x-house.x), v = Math.abs(y-house.y);
+    const height = z-house.z;
+    if (u>house.w*.56+.015 || v>house.d*.55+.015 ||
+        height<-.001 || height>house.h+house.w*.34+.02) continue;
+    const b = col[j+2];
+    const cobalt = b>col[j]*2;
+    const stone = !cobalt && b>col[j]*1.15;
+    // The hospital sign and chimney share the roof volume, but not its slate.
+    if (house.x>0 && !stone && height>house.h) return false;
+    // Give a few upper windows warm lamplight. Select complete panes using
+    // the spacing in house(), leaving sills, doors and signs untouched.
+    if (cobalt && height<house.h && height>.18 && v<=house.d*.5+.02) {
+      const front = y<house.y-house.d*.5+.024;
+      const side = Math.abs(u-house.w*.5)<.017;
+      const lit = (front && x>house.x+.2 && house.x< -4.4 && height>house.h*.55)
+        || (side && x<house.x && y>house.y+house.d*.25 && house.x>0 && height>.7)
+        || (front && x<house.x-.2 && house.y<0 && house.x> -5);
+      if (lit) {
+        col[j]=1.5; col[j+1]=.82; col[j+2]=.27;
+        return true;
+      }
+    }
+    const tile = height>=house.h-.012 && (stone || cobalt ||
+      height>house.h+.01 || normalZ>.55 || v>house.d*.53);
+    const wall = !stone && !cobalt && height<=house.h+.001 &&
+      u<=house.w*.5+.001 && v<=house.d*.5+.001;
+    if (!tile && !wall) continue;
+    const tint = tile ? house.roof : house.plaster;
+    const light = tile ? b/(stone ? .71 : .95) : col[j]*(1.05+.29*height/house.h);
+    for (let k=0;k<3;k++) col[j+k]=light*tint[k];
+    return true;
+  }
+  return false;
+}
 async function geometry() {
   const file = await meshFile();
   if (!file.ok) throw Error(file.status);
@@ -101,15 +172,37 @@ async function geometry() {
         col[i * 3 + a] = (data.getUint8(offset + 9 + a) / 255) ** 2.2;
         if (name === "base")
           col[i * 3 + a] =
-            [0.009, 0.056, 0.075][a] * Math.max(0.15, 1 + (data.getInt16(offset + 4, true) * 0.59) / 3800);
+            [0.037, 0.143, 0.276][a] * Math.max(0.32, 1 + (data.getInt16(offset + 4, true) * 0.46) / 3800);
       }
     // Repaint the baked cobalt details, retaining their contact shading.
     if (name !== "base") for (let j = 0; j < col.length; j += 3) {
+      if (name === "port" && paintHouse(xyz[j],xyz[j+1],xyz[j+2],normal[j+2]/127,col,j)) continue;
       const b = col[j+2];
       if (b > col[j+1]*1.65 && b > col[j]*2) {
-        col[j] = b*.039;
-        col[j+1] = b*.175;
-        col[j+2] = b*.21;
+        col[j] = b*.032;
+        col[j+1] = b*.108;
+        col[j+2] = b*.238;
+      }
+    }
+    // The baked harbor groups terrain, foliage and buildings in one mesh.
+    // Preserve ambient occlusion while tinting the distinct timberline and rock faces.
+    if (name === "port") {
+      for (let j = 0; j < col.length; j += 3) {
+        const x = xyz[j], y = xyz[j+1], z = xyz[j+2];
+        const slope = normal[j+2] / 127;
+        const beacon = Math.hypot(x-4.1,y-.93);
+        if (beacon < .48 && z > 6.55 && z < 7.19 && col[j+2] > 1.45*col[j]) {
+          col[j] = 1.65; col[j+1] = .73; col[j+2] = .19;
+          continue;
+        }
+        if (col[j+2] > 1.65*col[j]) continue;
+        const woodland = (x>1 && z>2.24 && (x>4.28 && y>1.23 || y>5.06 || x<3.09 && y<2))
+          || (x < -6.44 && y<1.84 && z>.51) || (x< -3.3 && y>5.4 && z>1.64);
+        if (woodland && (slope > .26 && slope < .42 || slope < -.98)) {
+          col[j] *= .058; col[j+1] *= .138; col[j+2] *= .152;
+        } else if (x>1.28 && z<2.23 && (y<.1 || x>5.5 || z<2.08)) {
+          col[j] *= .36; col[j+1] *= .39; col[j+2] *= .43;
+        }
       }
     }
     const ids = new Uint32Array(length);
@@ -132,8 +225,12 @@ async function geometry() {
         float bands=sin(36.*p.y+sin(p.x*6.+clock)+1.8*sin(4.*p.x+9.*p.y+clock));
         float v=sin(p.y*19.+p.x*4.+cos(9.*p.x-2.*clock));
         float foam=smoothstep(1.68,2.,v+bands);
-        diffuseColor.rgb=mix(vec3(.012,.09,.12),vec3(.067,.31,.32),(1.-smoothstep(-2.3,3.6,p.y))*.86+.065*bands);
-        diffuseColor.rgb+=vec3(.14,.19,.23)*foam;`,
+        float wash=sin(2.4*p.y+.7*sin(2.*p.x+clock*.4)+sin(6.*p.y+p.x));
+        // World-space bay gradient keeps the shallows in place during orbit.
+        float shoal = smoothstep(-6.5,1.5,vPaint.y);
+        float lightWater = clamp(.14+.66*shoal+.06*bands+.085*wash,0.,1.);
+        diffuseColor.rgb=mix(vec3(.032,.148,.306),vec3(.14,.399,.59),lightWater);
+        diffuseColor.rgb+=vec3(.32,.32,.28)*foam;`,
           );
       };
     }
@@ -345,7 +442,7 @@ async function setup() {
   const info = ctx.getExtension("WEBGL_debug_renderer_info");
   software = info && /swiftshader|llvmpipe|software/i.test(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL));
   await geometry();
-  const sun = new T.DirectionalLight(0xffda9e, 2.29);
+  const sun = new T.DirectionalLight(0xffe5c2, 2.1);
   sun.position.set(-9, -8, 16);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 37 });
@@ -353,9 +450,9 @@ async function setup() {
   sun.shadow.bias = -0.00022;
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 3;
-  const ambient = new T.HemisphereLight(0xfff3df, 0x90b7bf, 1.82);
+  const ambient = new T.HemisphereLight(0xfffaf2, 0x91add3, 2.06);
   ambient.position.set(0, 0, 1);
-  const rim = new T.DirectionalLight(0xffe3ad, 1.16);
+  const rim = new T.DirectionalLight(0xd1e2fa, 1.08);
   rim.position.set(4, 5, 7);
   scene.add(sun, ambient, rim);
   renderer = new T.WebGLRenderer({ canvas, context: ctx, alpha: true, antialias: true });

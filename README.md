@@ -8,7 +8,7 @@ Open `index.html` directly or serve this directory from a static HTTP host. No b
 
 ## Interaction
 
-- Rotate the harbor with the pointer or keyboard arrows. Home resets the camera. Markers explain the radio station, lock and headland. The large view closes with Escape. Sound is off by default.
+- Select Explore in 3D on the cover to open the harbor. Rotate it with the pointer or keyboard arrows. Home resets the camera. Markers explain the radio station, lock and headland. The large view closes with Escape. Sound is off by default.
 - In Abstract, move the vertical divider to compare the model with its technical drawing. The slider also accepts arrow keys. View arrows switch camera positions.
 - Mist Harbor illustrates a successful crossing and two alternative outcomes. Earlier steps remain available on the timeline. This is a simplified presentation of the paper, independent of the benchmark engine.
 - In Method, choose a track, then select a diagram or use the previous and next buttons. Keyboard arrows, Home and End work within each group.
@@ -24,3 +24,7 @@ Open `index.html` directly or serve this directory from a static HTTP host. No b
 - The eight authors and four numbered affiliations follow the supplied credit list. The public preprint has different authorship, title and protocol. The site identifies it as an earlier version.
 
 Three.js is distributed under MIT, see `assets/THREE-LICENSE.txt`. DM Sans is distributed under SIL OFL, see `assets/fonts/dm-sans-LICENSE.txt`.
+
+## Harbor palette
+
+The background in `assets/harbor-wash.webp` comes from the Mist Harbor demo's `src/jacket.webp`. The layered sky, paper texture, ink and clay accents are defined in `harbor.css`. The scene controller in `model/stage.js` applies a blue water gradient, terracotta roofs and surface pigment variation without changing the source mesh.

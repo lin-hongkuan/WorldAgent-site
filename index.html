@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#112934" />
+    <meta name="theme-color" content="#10283e" />
     <title>WorldAgent: Toward Executable and Event-Driven Interactive Worlds</title>
     <meta
       name="description"
       content="Explore WorldAgent through the two gates of Mist Harbor. Discover how Reconstruction and Deduction test whether models can write and execute the rules of an interactive world."
     />
     <link rel="icon" href="./assets/mark.svg" />
-    <link rel="preload" as="image" href="./assets/maquette.webp" />
+    <link rel="preload" as="image" href="./assets/harbor-wash.webp" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./atlas.css" />
     <link rel="stylesheet" href="./method.css" />
@@ -24,12 +24,16 @@
   </head>
   <body>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <filter id="dry-ink" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency=".065 .18" numOctaves="3" seed="11" result="paper"/>
+        <feDisplacementMap in="SourceGraphic" in2="paper" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
       <filter id="inkprint" color-interpolation-filters="sRGB">
         <feColorMatrix type="saturate" values="0"/>
         <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/>
         <feComponentTransfer>
-          <feFuncR type="table" tableValues=".93 .06"/><feFuncG type="table" tableValues=".89 .22"/>
-          <feFuncB type="table" tableValues=".79 .25"/>
+          <feFuncR type="table" tableValues=".91 .08"/><feFuncG type="table" tableValues=".94 .23"/>
+          <feFuncB type="table" tableValues=".96 .39"/>
         </feComponentTransfer>
       </filter>
       <symbol id="swell" viewBox="0 0 32 20"><path d="M1 6Q5 0 10 6T20 6T31 6M1 11Q5 5 10 11T20 11T31 11M1 16Q5 10 10 16T20 16T31 16"/></symbol>
@@ -82,18 +86,30 @@
     <main>
       <div class="walkthrough">
         <div class="tides" aria-hidden="true">
-          <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <svg class="bathymetry" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <path id="current" d="M740 -164C953 16 1003 261 1195 99S1426 145 1570 85"/>
-              <path id="shoal" d="M378 1092C606 771 519 715 829 647S1186 679 1309 419S1509 563 1692 410"/>
+              <path id="shoals" d="M665 -16Q649 75 736 105T924 105Q983 54 992 166T1094 266Q1152 251 1236 357M400 859Q412 713 600 692C738 676 699 571 917 635S1119 536 1241 565"/>
+              <g id="shoal-lines">
+                <use href="#shoals"/><use href="#shoals" x="7" y="-7"/><use href="#shoals" x="13" y="-15"/><use href="#shoals" x="19" y="-21"/>
+              </g>
             </defs>
-            <g id="currents"></g>
+            <g stroke="currentColor" stroke-width=".8">
+              <use href="#shoal-lines"/><use href="#shoal-lines" x="25" y="-31"/>
+              <use href="#shoal-lines" x="49" y="-63"/><use href="#shoal-lines" x="73" y="-95"/>
+            </g>
+            <path d="M510 108L1192 712M490 681 1140 52M860 0V800M475 405H1200" stroke-dasharray="4 7" stroke-width=".7"/>
+            <circle cx="860" cy="405" r="289" stroke-width=".6"/>
           </svg>
         </div>
         <section id="overview" class="hero">
+          <div class="panorama" aria-hidden="true">
+            <svg class="gulls" viewBox="0 0 240 90">
+              <path d="M15 46q12 -1 19 6 5-9 19-12-12 5-18 16-7-7-20-10M87 18q12 0 17 6 5-9 21-10-14 4-20 14-6-6-18-10M132 54q7-2 12 2 3-6 13-8-9 4-12 11-5-4-13-5M196 31q6-1 10 2 4-5 11-5-8 3-10 8-5-4-11-5"/>
+            </svg>
+          </div>
           <div class="intro">
             <div class="kicker"><svg aria-hidden="true"><use href="#swell"/></svg><span data-zh="世界模拟基准">World simulation benchmark</span></div>
-            <h1>WorldAgent</h1>
+            <h1><img class="wordmark" src="./assets/wordmark.svg" alt="WorldAgent" /></h1>
             <p class="subtitle" data-zh="迈向可执行的事件驱动型交互世界">
               Toward Executable and Event‑Driven Interactive Worlds
             </p>
@@ -118,6 +134,17 @@
               ></a>
             </div>
           </div>
+          <div class="soundings" aria-hidden="true"></div>
+          <button class="chart-key" aria-haspopup="dialog">
+            <svg viewBox="0 0 56 56" aria-hidden="true">
+              <circle cx="28" cy="28" r="22" stroke-width=".8"/>
+              <circle cx="28" cy="28" r="19" stroke-width="3" stroke-dasharray=".7 1.787"/>
+              <path stroke-width=".7" d="M28 1l4 23 23 4-23 4-4 23-4-23-23-4 23-4z"/>
+              <path stroke="none" fill="currentColor" d="M28 1v27l-4-4zm0 27 27 0-23-4zm0 0v27l4-23zm0 0H1l23 4z"/>
+            </svg>
+            <span><small data-zh="雾港">Mist Harbor</small><strong data-zh="探索三维模型">Explore in 3D</strong></span>
+            <svg aria-hidden="true"><use href="#out"/></svg>
+          </button>
           <a class="scroll" href="#abstract"
             ><span
               ><svg><use href="#arrow" /></svg></span
@@ -312,7 +339,7 @@
         <div class="wrap">
           <div class="eyebrow"><b>05</b><span data-zh="作者与论文">Authors &amp; paper</span></div>
           <h2>
-            WorldAgent<span data-zh="迈向可执行的事件驱动型交互世界"
+            <img class="wordmark" src="./assets/wordmark.svg" alt="WorldAgent" /><span data-zh="迈向可执行的事件驱动型交互世界"
               >Toward Executable and Event‑Driven Interactive Worlds</span
             >
           </h2>

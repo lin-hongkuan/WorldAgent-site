@@ -1,8 +1,8 @@
 // The two diagrams share a 384 × 288 drawing grid and the same lock, viewed at
 // different moments. All geometry stays inline so the page also works offline.
 window.protocol = (() => {
-  const blue = "#a35132", ink = "#183842", white = "#fffcf5";
-  const pale = "#f2e6ce", shade = "#a9c2bd";
+  const blue = "#35678d", ink = "#223f59", white = "#fffcf5";
+  const pale = "#e1ebef", shade = "#a6bfd3";
   const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
   const path = (d, fill = "none", stroke = ink, width = 1.4) =>
     `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
@@ -30,8 +30,8 @@ window.protocol = (() => {
       + path("M89 140l44 -22 14 7 -14 7 40 20 41 -20 31 15 -25 13 16 8 -39 20 -37 -19 -13 7Z", pale, ink, 1)
       + path("M157 106l12 6 -9 5 12 6 14 -7 22 11 -9 5 22 11 13 -6 10 5 21 -10 -55 -27 -23 11 -16 -8Z", pale, ink, 1)
       + path("M112 156l12 -6 20 10 -12 6Zm47 28 8 -4 9 4 -8 5Z", shade, ink, 1)
-      + repeat(9, i => path(`M${75+i*11} ${157+i*5.5}l145 -72.5`, "none", "#829b99", .55))
-      + repeat(14, i => path(`M${75+i*10} ${147-i*5}l108 54`, "none", "#829b99", .55))
+      + repeat(9, i => path(`M${75+i*11} ${157+i*5.5}l145 -72.5`, "none", "#849cab", .55))
+      + repeat(14, i => path(`M${75+i*10} ${147-i*5}l108 54`, "none", "#849cab", .55))
       + repeat(4, i => move(i*5, -i*2.5,
           path("M84 150c23 10 15 16 34 22s48 -2 60 4 22 9 42 7M188 91c24 14 39 6 55 13s10 24 36 30", "none", ink, .8)))
       + oval(289, 133, 17, 8, white, ink, 1.4)
@@ -39,7 +39,7 @@ window.protocol = (() => {
       + path("M154 110l21 11 -14 7 37 19 -8 4 46 22", "none", blue, 1.6)
       + oval(186, 149, 21, 10, "none", blue)
       + oval(186, 149, 9, 4.5, blue)
-      + `<g class="method-pin">${path("M186 143C180 131 164 116 164 102a22 22 0 1 1 44 0C208 116 192 131 186 143Z", blue, ink, 1.8)}
+      + `<g class="method-pin">${path("M186 143C180 131 164 116 164 102a22 22 0 1 1 44 0C208 116 192 131 186 143Z", "#ba543b", ink, 1.8)}
           ${oval(186, 102, 8.5, 8.5, white)}</g>`;
   }
 
@@ -72,8 +72,8 @@ window.protocol = (() => {
       + block(251, 114, 20, 16, 10, white, blue, ink)
       + repeat(3, i => path(`M${254+6*i} ${116+3*i}v9`, "none", white))
       + block(246, 109, 29, 24, 3)
-      + path("M272 107V70m0 2 23 11 -9 1 9 10 -23 -11Z", blue);
-    const launch = path("M139 170l33 -15 53 27 13 18 -36 7 -55 -27Z", "#627f80", "none")
+      + path("M272 107V70m0 2 23 11 -9 1 9 10 -23 -11Z", "#ba543b");
+    const launch = path("M139 170l33 -15 53 27 13 18 -36 7 -55 -27Z", "#6385a2", "none")
       + path("M139 170l34 -17 50 25 12 22 -39 4 -51 -22Z", ink)
       + path("M139 170l57 28v6l-51 -22Z", blue, ink, 1)
       + path("M139 170l34 -17 50 25 12 22 -39 -4Z", white)
