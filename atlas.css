@@ -137,8 +137,8 @@ html:has(.lightbox[open]) {overflow:hidden}
 .people li {transition:color .2s}
 .people button,.schools button {text-align:left;letter-spacing:inherit}
 .people button:hover,.schools button:hover,.people button[aria-pressed=true],.schools button[aria-pressed=true] {color:var(--blue)}
-.people button sup {display:inline-block;width:1.28em;line-height:1.28;text-align:center;letter-spacing:0;margin:0 0 0 .16em}
-.people button[aria-pressed=true] sup {background:var(--blue);color:white;border-radius:50%}
+.people button sup {display:inline-block;min-width:1.28em;padding-inline:.16em;white-space:nowrap;line-height:1.28;text-align:center;letter-spacing:0;margin:0 0 0 .16em}
+.people button[aria-pressed=true] sup {background:var(--blue);color:white;border-radius:.64em}
 .schools button[aria-pressed=true] span {text-decoration:underline;text-underline-offset:.3em}
 @media (min-width:851px) {
   #abstract,#harbor {scroll-margin-top:-68px}

@@ -427,29 +427,33 @@ $("#diverge").onclick = () => {
   renderStep(step === 2 ? 5 : 6);
   $("#proceed").focus({ preventScroll: true });
 };
-// Affiliation numbers stay as published, including the two separate Sun Yat-sen entries.
+// An author selects all their institutions. An institution selects its authors.
+let selectedCredit = null;
 const affiliations = all(".people li, .schools li").map(item => {
   const button = document.createElement("button");
-  button.dataset.school = item.querySelector("sup").textContent;
+  const ids = item.querySelector("sup").textContent.split(",");
+  const author = item.parentElement.classList.contains("people");
   button.setAttribute("aria-pressed", "false");
   button.append(...item.childNodes);
   item.append(button);
   button.onclick = () => {
-    const active = button.getAttribute("aria-pressed") === "false";
-    for (const entry of affiliations)
-      entry.setAttribute("aria-pressed", active && entry.dataset.school === button.dataset.school);
+    selectedCredit = selectedCredit === button ? null : button;
+    for (const entry of affiliations) {
+      const related = entry.author !== author && entry.ids.some(id => ids.includes(id));
+      entry.button.setAttribute("aria-pressed", !!selectedCredit && (entry.button === button || related));
+    }
   };
-  return button;
+  return { button, ids, author };
 });
 function language(chinese) {
   zh = chinese;
   document.documentElement.lang = zh ? "zh-CN" : "en";
   document.title = local(title, "WorldAgent｜迈向可执行的事件驱动型交互世界");
   texts.forEach(([node, en]) => (node.textContent = local(en, node.dataset.zh)));
-  affiliations.forEach(button => {
-    const number = button.dataset.school;
-    const school = $(".schools [data-school='" + number + "'] span").textContent;
-    button.title = local("Highlight authors at ", "高亮该单位的作者 · ") + school;
+  affiliations.forEach(({button, ids, author}) => {
+    const names = affiliations.filter(a => !a.author && ids.includes(a.ids[0]))
+      .map(a => a.button.querySelector("span").textContent);
+    button.title = author ? names.join(" · ") : local("Highlight authors at ", "高亮该单位的作者 · ") + names[0];
   });
   all(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.lang === document.documentElement.lang));
   all("[data-demo]").forEach((a) => (a.search = zh ? "?lang=zh" : ""));
