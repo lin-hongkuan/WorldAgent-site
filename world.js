@@ -504,3 +504,72 @@ if (motion.matches && "IntersectionObserver" in window) {
   }, {rootMargin:"0px 0px -6%"});
   all(".summary > *, #harbor > *, #method .lead, .people, .schools").forEach(el => reveal.observe(el));
 }
+
+// Move the two contour families at different depths, independently of the camera.
+(() => {
+  const sea = $(".walkthrough");
+  const layers = ["current","shoal"].map(id => {
+    const layer = document.createElementNS("http://www.w3.org/2000/svg","g");
+    layer.append(...all('#currents use[href="#' + id + '"]'));
+    $("#currents").append(layer);
+    return layer;
+  });
+  const desktop = matchMedia("(hover:hover) and (pointer:fine) and (min-width:851px)");
+  const still = () => layers.forEach(layer => layer.style.removeProperty("transform"));
+  sea.addEventListener("pointermove", event => {
+    if (!desktop.matches || !motion.matches || event.pointerType !== "mouse" || event.buttons) return;
+    const x = event.clientX / innerWidth - .5;
+    const y = event.clientY / innerHeight - .5;
+    layers[0].style.transform = `translate(${x*16}px,${y*10}px) rotate(${x*.7}deg)`;
+    layers[1].style.transform = `translate(${-x*22}px,${-y*14}px) rotate(${-x*.9}deg)`;
+  }, {passive:true});
+  sea.addEventListener("pointerleave", still);
+  motion.addEventListener("change", still);
+  desktop.addEventListener("change", still);
+  window.addEventListener("blur", still);
+})();
+
+// Only show a reference line when the pointer is close to a published score.
+(() => {
+  const plot = $("#plot");
+  const guide = document.createElement("div");
+  guide.className = "score-guide";
+  guide.setAttribute("aria-hidden","true");
+  guide.hidden = true;
+  plot.append(guide);
+  let selected;
+  function clear() {
+    selected?.classList.remove("measured");
+    selected = null;
+    guide.hidden = true;
+  }
+  plot.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse" || event.buttons || innerWidth < 851) return clear();
+    const row = event.target.closest("tbody tr:first-child");
+    if (!row) return clear();
+    const points = [...row.querySelectorAll(".result-line i")];
+    const distance = points.map(point => {
+      const r = point.getBoundingClientRect();
+      return Math.abs(event.clientX - r.left - r.width/2);
+    });
+    const i = distance[0] < distance[1] ? 0 : 1;
+    const point = points[i];
+    if (!point || distance[i] > 14) return clear();
+    if (selected === point) return;
+    clear();
+    selected = point;
+    point.classList.add("measured");
+    const table = row.closest("table");
+    const base = plot.getBoundingClientRect();
+    const dot = point.getBoundingClientRect();
+    const top = table.tBodies[0].getBoundingClientRect().top;
+    guide.style.left = (dot.left + dot.width/2 - base.left) + "px";
+    guide.style.top = (top - base.top) + "px";
+    guide.style.height = (table.getBoundingClientRect().bottom - top) + "px";
+    guide.dataset.percent = row.cells[i+2].textContent;
+    guide.hidden = false;
+  });
+  plot.addEventListener("pointerleave", clear);
+  $("#results").addEventListener("click", clear);
+  for (const type of ["scroll","resize","blur"]) window.addEventListener(type,clear,{passive:true});
+})();

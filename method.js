@@ -1,8 +1,8 @@
 // The two diagrams share a 384 × 288 drawing grid and the same lock, viewed at
 // different moments. All geometry stays inline so the page also works offline.
 window.protocol = (() => {
-  const blue = "#204cff", ink = "#101b35", white = "#fcfdff";
-  const pale = "#e6edff", shade = "#afc5ff";
+  const blue = "#a35132", ink = "#183842", white = "#fffcf5";
+  const pale = "#f2e6ce", shade = "#a9c2bd";
   const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
   const path = (d, fill = "none", stroke = ink, width = 1.4) =>
     `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
@@ -30,8 +30,8 @@ window.protocol = (() => {
       + path("M89 140l44 -22 14 7 -14 7 40 20 41 -20 31 15 -25 13 16 8 -39 20 -37 -19 -13 7Z", pale, ink, 1)
       + path("M157 106l12 6 -9 5 12 6 14 -7 22 11 -9 5 22 11 13 -6 10 5 21 -10 -55 -27 -23 11 -16 -8Z", pale, ink, 1)
       + path("M112 156l12 -6 20 10 -12 6Zm47 28 8 -4 9 4 -8 5Z", shade, ink, 1)
-      + repeat(9, i => path(`M${75+i*11} ${157+i*5.5}l145 -72.5`, "none", "#8194c5", .55))
-      + repeat(14, i => path(`M${75+i*10} ${147-i*5}l108 54`, "none", "#8194c5", .55))
+      + repeat(9, i => path(`M${75+i*11} ${157+i*5.5}l145 -72.5`, "none", "#829b99", .55))
+      + repeat(14, i => path(`M${75+i*10} ${147-i*5}l108 54`, "none", "#829b99", .55))
       + repeat(4, i => move(i*5, -i*2.5,
           path("M84 150c23 10 15 16 34 22s48 -2 60 4 22 9 42 7M188 91c24 14 39 6 55 13s10 24 36 30", "none", ink, .8)))
       + oval(289, 133, 17, 8, white, ink, 1.4)
@@ -73,7 +73,7 @@ window.protocol = (() => {
       + repeat(3, i => path(`M${254+6*i} ${116+3*i}v9`, "none", white))
       + block(246, 109, 29, 24, 3)
       + path("M272 107V70m0 2 23 11 -9 1 9 10 -23 -11Z", blue);
-    const launch = path("M139 170l33 -15 53 27 13 18 -36 7 -55 -27Z", "#678ce6", "none")
+    const launch = path("M139 170l33 -15 53 27 13 18 -36 7 -55 -27Z", "#627f80", "none")
       + path("M139 170l34 -17 50 25 12 22 -39 4 -51 -22Z", ink)
       + path("M139 170l57 28v6l-51 -22Z", blue, ink, 1)
       + path("M139 170l34 -17 50 25 12 22 -39 -4Z", white)
@@ -114,7 +114,7 @@ window.protocol = (() => {
       + repeat(5, i => path(`M${85+i*24} ${105+i*12}l118 -59M${85+i*24} ${95-i*12}l118 59`, "none", shade, .8))
       + path("M179 48l13 -6 13 6m-26 103 13 6 13 -6", "none", blue, 1.6);
     const link = (d, nodes) => path(d, "none", white, 5)
-      + path(d, "none", blue, 2.8)
+      + `<path class="route-segment" d="${d}" fill="none" stroke="${blue}" stroke-width="2.8" pathLength="1"/>`
       + nodes.map(([x,y]) => oval(x, y, 8, 5.3, blue, white, 1.5) + oval(x,y,2.8,1.6,white)).join("");
     return shadow(63, 195, 129, 129)
       + move(0, 86, layer)

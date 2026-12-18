@@ -1,0 +1,93 @@
+/* Mist Harbor uses a night-time theatre and a paper reading pane. */
+:root {
+  --night:#112934; --panel:#142d37; --cream:#fcf5e5; --gold:#edc782;
+  --paper:#f7f2e7; --ink:#26353a; --text:#556066; --line:#d9d1c1;
+  --blue:#a35132;
+  --serif:Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+}
+header,.walkthrough,.lightbox,#authors {
+  --blue:var(--gold); --ink:var(--cream); --text:#c1d1d1; --line:#eddbb947;
+  color:var(--cream);
+}
+::selection {background:#edc782;color:#112934}
+header.scrolled,header.open {background:#0e2631f5}
+header::after {background:linear-gradient(90deg,#a87645,var(--gold))}
+.brand,.kicker,.subtitle,h1,h2,h3,.preprint strong {font-family:var(--serif)}
+.brand {letter-spacing:-.025em}
+
+nav a:after {height:1px}
+#audio,.scroll span:first-child,.arrows button,.circle {border-color:#eddbb95c}
+.lang span,.drag {color:var(--text)}
+.walkthrough,.lightbox,#authors {
+  background:linear-gradient(115deg,#0b222e,#12333e 57%,#102833);
+}
+.tides {
+  background:radial-gradient(ellipse 48% 60% at 77% 45%,#7faaa981,transparent),
+    linear-gradient(0deg,#071f2bb0,transparent 40%,#071d2966);
+}
+.tides svg {color:#e2c38c;opacity:.27}
+.tides::before {background-image:radial-gradient(#ffedc854 .8px,transparent 1px)}
+.tides::after {background-image:linear-gradient(#e2dfbd21 1px,transparent 1px),linear-gradient(90deg,#e2dfbd21 1px,transparent 1px)}
+.kicker {letter-spacing:.19em;font-weight:500}
+.kicker::after {content:"";width:5em;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+h1,.intro h1 {font-weight:500;letter-spacing:-.052em;font-size:min(6.7vw,12vh,134px);color:#fff3da;text-shadow:0 5px 24px #061a244d}
+.subtitle {letter-spacing:-.015em;font-weight:400;line-height:1.24}
+.summary h2,#harbor h2,#method h2,#authors h2 {font-weight:500;letter-spacing:-.033em}
+.summary h2 em {font-style:italic}
+.summary h2 em:lang(zh-CN) {font-style:normal}
+.summary p a {border-color:#edc78299}
+.pill,.pill.main {border-radius:4px;border-color:#f4d79985;background:#0a26366e;color:var(--cream);box-shadow:none}
+.pill.main,.pill.main:hover,.arrows button:hover,.preprint:hover .circle,.people button[aria-pressed=true] sup {
+  background:var(--gold);color:var(--night);border-color:var(--gold);
+}
+.pill.main:hover {background:#ffe2ac;box-shadow:0 6px 18px #041e2940}
+.pill:not(.main):hover,#expand:hover {background:#173e47;color:var(--cream)}
+.compass {color:#ffe0a7}
+.plane::after {background:#020e17}
+.plane {opacity:.66}
+.viewport::before {background:radial-gradient(ellipse 51% 32% at 49% 66%,#071b2785,transparent)}
+.spot,.divider span,.restore,.viewport .annotation {
+  color:var(--gold);background:#112934f5;border:1px solid #edc782a6;box-shadow:0 4px 18px #061a244a;
+}
+.spot:hover,.spot[aria-expanded=true] {background:var(--gold);color:var(--night)}
+.spot:is(:hover,:focus-visible) .anchor-line::before {box-shadow:0 0 0 4px #edc78245}
+.annotation p {color:var(--cream)}
+#figure {border-color:var(--line)}
+#waypoints button:disabled::before {background:#637981}
+.stage:not(.missed) .relay-label {color:var(--night)}
+.missed .relay {color:#ff956b}
+.fallback {filter:hue-rotate(-29deg) saturate(.57) sepia(.19)}
+#method {--method-rule:#d9d1c1;--method-muted:#646762}
+#method p {color:var(--text)}
+#method h3,#method .switches button {font-family:var(--serif);letter-spacing:-.012em}
+#method .method-nav button,.method-caption>:first-child {border-color:#b6aa94}
+.method-flow::before {background-image:radial-gradient(circle,#baa889 0,transparent 1.5px)}
+#results {background:#fffcf5;--rule:#dfd8cb;--muted:#616669}
+#results .modes {background:var(--night);color:var(--cream);border-radius:7px}
+#results .modes button {border-radius:4px}
+#results .modes button[aria-pressed=true] {background:var(--gold);color:var(--night)}
+#results .modes button[aria-pressed=false]:hover {background:#ffffff14;color:var(--cream)}
+#plot thead th,.result-plus {border-color:#cfc5b4}
+#plot tbody:is(:hover,:focus-within,.expanded) tr:first-child,#plot dl {background:#f3eddf}
+.result-line::before {background:#bf9276}
+.result-line i.measured {box-shadow:0 0 0 4px #a351321c}
+.score-guide {background:linear-gradient(#a3513299,#a3513233,transparent)}
+.score-guide::before {background:#fffcf5}
+#authors h2 span {font-family:var(--serif);letter-spacing:-.01em}
+@media(max-width:980px){nav {background:var(--night)}}
+@media(max-width:850px){
+  h1,.intro h1 {font-size:min(15.5vw,98px)}
+  .stage:is(.compare-mode,.case-mode) {background:var(--night);box-shadow:0 8px 16px #112934}
+  .lightbox .stage {background:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:851px){
+  .intro h1 {letter-spacing:calc(-.052em + .02em * var(--leave,0))}
+}
+
+.summary p a {white-space:nowrap}
+#method h2:lang(zh-CN) {text-wrap:balance}
+@media(max-width:850px) {
+  .tides {mask-image:linear-gradient(black 58%,transparent 98%)}
+  .tides svg {opacity:.17}
+  .summary h2:lang(zh-CN),#harbor h2:lang(zh-CN) {line-height:1.25}
+}

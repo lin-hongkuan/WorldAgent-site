@@ -235,35 +235,23 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .method-flow button:hover > svg,
-  .method-flow button:focus-visible > svg {
-    transform: translateY(-1.8%);
+  .method-flow :is(.method-pin,.method-slip,.method-boat) {
+    transition:transform .56s cubic-bezier(.2,.75,.25,1);
   }
-  .method-flow [aria-pressed=true] :is(.method-pin,.method-slip) {
-    animation: method-settle .55s ease-out;
+  .method-flow button:is(:hover,:focus-visible) .method-pin {transform:translateY(-6px)}
+  .method-flow button:is(:hover,:focus-visible) .method-slip {transform:translateY(-5px)}
+  .method-flow button:is(:hover,:focus-visible) .method-boat {transform:translate(6px,3px)}
+  .method-flow button:is(:hover,:focus-visible) .method-cores ellipse {
+    animation:read-core .45s ease-in-out;
   }
-  .protocol[data-method="0"] .method-flow [aria-pressed=true] .method-boat {
-    animation: method-sail .8s ease-out;
+  .method-cores ellipse:nth-child(n+4) {animation-delay:.08s !important}
+  .method-cores ellipse:nth-child(n+7) {animation-delay:.16s !important}
+  .method-flow button:is(:hover,:focus-visible) .route-segment {
+    stroke-dasharray:1;
+    animation:trace-route .75s ease-out;
   }
-  .method-flow [aria-pressed=true] .method-cores {
-    animation: method-pulse .5s ease-in-out;
-  }
-  .method-flow:hover > svg path:first-child {
-    animation: method-trace 1.4s linear infinite;
-  }
-}
-@keyframes method-settle {
-  from { transform: translateY(-10px); }
-  70% { transform: translateY(2px); }
-}
-@keyframes method-sail {
-  from { transform: translate(-24px,-12px); }
-}
-@keyframes method-trace {
-  to { stroke-dashoffset: -16; }
-}
-@keyframes method-pulse {
-  50% { opacity: .32; }
+  @keyframes trace-route {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+  @keyframes read-core {50% {fill:#8cabff}}
 }
 @media (max-width: 950px) {
   .method-detail {

@@ -59,8 +59,8 @@ function blueprint(g, material, water) {
         vec3 dist = vBary / max(fwidth(vBary), vec3(.00001));
         if (gl_FragCoord.x >= cut * canvasWidth) {
           float line = 1.0 - smoothstep(.03, 1.14, min(min(dist.x, dist.y), dist.z));
-          vec3 paper = ${water ? "vec3(.64,.79,.98)" : "mix(vec3(.76,.84,.99),vec3(.96,.98,1.),normal.y * .5 + .5)"};
-          gl_FragColor.rgb = mix(paper, vec3(.12,.31,.99), line * .88);
+          vec3 paper = ${water ? "vec3(.33,.52,.53)" : "mix(vec3(.63,.72,.68),vec3(1.,.94,.81),normal.y * .5 + .5)"};
+          gl_FragColor.rgb = mix(paper, vec3(.06,.22,.25), line * .88);
         }`);
   };
   return flat;
@@ -101,8 +101,17 @@ async function geometry() {
         col[i * 3 + a] = (data.getUint8(offset + 9 + a) / 255) ** 2.2;
         if (name === "base")
           col[i * 3 + a] =
-            [0.01, 0.04, 0.52][a] * Math.max(0.15, 1 + (data.getInt16(offset + 4, true) * 0.59) / 3800);
+            [0.009, 0.056, 0.075][a] * Math.max(0.15, 1 + (data.getInt16(offset + 4, true) * 0.59) / 3800);
       }
+    // Repaint the baked cobalt details, retaining their contact shading.
+    if (name !== "base") for (let j = 0; j < col.length; j += 3) {
+      const b = col[j+2];
+      if (b > col[j+1]*1.65 && b > col[j]*2) {
+        col[j] = b*.039;
+        col[j+1] = b*.175;
+        col[j+2] = b*.21;
+      }
+    }
     const ids = new Uint32Array(length);
     for (let i = 0; i < length; i++, offset += 4) ids[i] = data.getUint32(offset, true);
     g.setIndex(new T.BufferAttribute(ids, 1));
@@ -123,7 +132,7 @@ async function geometry() {
         float bands=sin(36.*p.y+sin(p.x*6.+clock)+1.8*sin(4.*p.x+9.*p.y+clock));
         float v=sin(p.y*19.+p.x*4.+cos(9.*p.x-2.*clock));
         float foam=smoothstep(1.68,2.,v+bands);
-        diffuseColor.rgb=mix(vec3(.031,.17,.63),vec3(.116,.386,.795),(1.-smoothstep(-2.3,3.6,p.y))*.86+.065*bands);
+        diffuseColor.rgb=mix(vec3(.012,.09,.12),vec3(.067,.31,.32),(1.-smoothstep(-2.3,3.6,p.y))*.86+.065*bands);
         diffuseColor.rgb+=vec3(.14,.19,.23)*foam;`,
           );
       };
@@ -336,7 +345,7 @@ async function setup() {
   const info = ctx.getExtension("WEBGL_debug_renderer_info");
   software = info && /swiftshader|llvmpipe|software/i.test(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL));
   await geometry();
-  const sun = new T.DirectionalLight(0xfff6e9, 1.98);
+  const sun = new T.DirectionalLight(0xffda9e, 2.29);
   sun.position.set(-9, -8, 16);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 37 });
@@ -344,9 +353,9 @@ async function setup() {
   sun.shadow.bias = -0.00022;
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 3;
-  const ambient = new T.HemisphereLight(0xf4f8ff, 0xcadfff, 2.28);
+  const ambient = new T.HemisphereLight(0xfff3df, 0x90b7bf, 1.82);
   ambient.position.set(0, 0, 1);
-  const rim = new T.DirectionalLight(0xd2e6ff, 0.97);
+  const rim = new T.DirectionalLight(0xffe3ad, 1.16);
   rim.position.set(4, 5, 7);
   scene.add(sun, ambient, rim);
   renderer = new T.WebGLRenderer({ canvas, context: ctx, alpha: true, antialias: true });
